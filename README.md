@@ -1,8 +1,6 @@
-<img src="images/logo.png" width="96" height="96" alt="Corvus logo: a dark indigo crow's head against a periwinkle circle">
+<img src="images/banner.png" width="1280" alt="Corvus: a small, fast Hugo theme for technical writing. Plain CSS, light and dark mode, search, series and share images.">
 
-# Corvus
-
-A small, fast Hugo theme, built for [virtuallytd.com](https://virtuallytd.com). Plain CSS, about 2 KB of JavaScript, no Node, no Tailwind, no web fonts.
+A small, fast Hugo theme, built for [virtuallytd.com](https://virtuallytd.com). Plain CSS, a few KB of JavaScript, no Node, no Tailwind, no web fonts.
 
 - A 404 page that turns the missing URL into a suggested search, links the main sections and lists the latest posts. Your server has to send `/404.html` for missing URLs (most hosts do; BusyBox httpd needs `E404:` in its config)
 - Back-to-top button that appears after scrolling 1.5 screens down a long page (smooth scroll unless reduced motion is set)
