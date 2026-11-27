@@ -19,13 +19,13 @@
 {{- $ratio := 0.0 -}}
 {{- if $raster }}{{ $ratio = div (float $cover.Width) $cover.Height }}{{ end -}}
 {{- if and $raster (or $p.Params.socialImage (and (ge $ratio 1.4) (le $ratio 2.4))) -}}
-  {{- $img = $cover.Fill "1200x630 Center jpg q82" -}}
+  {{- $img = $cover.Fill (printf "1200x630 Center %s" (partial "img-spec.html" (dict "img" $cover "format" "jpg"))) -}}
   {{- $alt = $p.Params.featureAlt | default $p.Params.coverAlt | default $p.Title -}}
 {{- else if and $raster (gt $ratio 2.4) (resources.Get "images/social-base.png") -}}
   {{- /* Very wide banners: letterbox on the dark background rather than cut off the sides. */ -}}
-  {{- $fit := $cover.Resize "1200x" -}}
+  {{- $fit := $cover.Resize (printf "1200x %s" (site.Params.images.filter | default "Lanczos")) -}}
   {{- $img = (resources.Get "images/social-base.png").Crop "1200x630 Center" | images.Filter (images.Overlay $fit 0 (div (sub 630 $fit.Height) 2)) -}}
-  {{- $img = $img.Process "jpg q82" -}}
+  {{- $img = $img.Process (partial "img-spec.html" (dict "img" $cover "format" "jpg")) -}}
   {{- $alt = $p.Params.featureAlt | default $p.Params.coverAlt | default $p.Title -}}
 {{- else if resources.Get "images/social-base.png" -}}
   {{- $base := resources.Get "images/social-base.png" -}}
@@ -64,7 +64,7 @@
 
   {{- $layers := slice (images.Overlay $text 0 0) -}}
   {{- with site.Params.header.logo }}{{ with resources.Get . }}
-    {{- $logo := .Resize "x52" -}}
+    {{- $logo := .Resize (printf "x52 %s" (site.Params.images.filter | default "Lanczos")) -}}
     {{- $layers = $layers | append (images.Overlay $logo 80 (sub 630 (add 72 $logo.Height))) -}}
   {{- end }}{{ end -}}
   {{- with $art -}}

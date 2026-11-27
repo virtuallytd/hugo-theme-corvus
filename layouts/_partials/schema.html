@@ -1,7 +1,7 @@
 {{- /* JSON-LD structured data. */ -}}
 {{- $person := dict "@type" "Person" "name" (site.Params.author.name | default site.Title) -}}
 {{- with site.GetPage "/about" }}{{ $person = merge $person (dict "url" .Permalink) }}{{ end -}}
-{{- with site.Params.author.image }}{{ with resources.Get . }}{{ $person = merge $person (dict "image" (.Fill "400x400 jpg").Permalink) }}{{ end }}{{ end -}}
+{{- with site.Params.author.image }}{{ with resources.Get . }}{{ $person = merge $person (dict "image" (.Fill (printf "400x400 %s" (partial "img-spec.html" (dict "img" . "format" "jpg")))).Permalink) }}{{ end }}{{ end -}}
 {{- $sameAs := slice -}}
 {{- range site.Params.author.links }}{{ range $k, $v := . }}{{ if and (hasPrefix $v "http") (ne $k "email") }}{{ $sameAs = $sameAs | append $v }}{{ end }}{{ end }}{{ end -}}
 {{- with $sameAs }}{{ $person = merge $person (dict "sameAs" .) }}{{ end -}}

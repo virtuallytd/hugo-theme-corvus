@@ -7,7 +7,7 @@
         {{- if eq .MediaType.SubType "svg" }}
           <img src="{{ .RelPermalink }}" alt="{{ site.Title }}" height="28">
         {{- else }}
-          {{- $img := .Resize "x56" }}
+          {{- $img := .Resize (printf "x56 %s" (site.Params.images.filter | default "Lanczos")) }}
           <img src="{{ $img.RelPermalink }}" alt="{{ site.Title }}" width="{{ div $img.Width 2 }}" height="28">
         {{- end }}
       {{- else }}

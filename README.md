@@ -86,6 +86,7 @@ Site-level values the theme reads:
 | `params.seo.noindexTaxonomies` | `noindex, follow` on tag pages (default `true`) |
 | `params.seo.twitter` | X handle for `twitter:site`. Default: taken from a `twitter`/`x` entry in `author.links` |
 | `params.seo.ogLocale` | `og:locale`, e.g. `en_GB` (default: the language locale) |
+| `params.images.quality`, `filter`, `losslessPNG` | Image processing: lossy quality for photos (default `85`), resampling filter (default `Lanczos`; Hugo's own default `Box` is softer), and keeping PNG sources lossless (default `true`), since lossy WebP blurs the edges and text of graphics and screenshots |
 | `params.footer.showThemeAttribution` | "Built with Hugo and the Corvus theme" line in the footer, linking to both (default `true`) |
 | `params.manifest.name`, `shortName`, `themeColor`, `backgroundColor`, `display`, `icons` | Web app manifest (`/site.webmanifest`). Defaults: the site title, white, `standalone`, and the `android-chrome-192x192.png`/`-512x512.png` icons |
 | `params.sitemap.excludedKinds` | Page kinds left out of the sitemap (default `["taxonomy", "term"]`) |
@@ -112,6 +113,8 @@ enableGitInfo = true
 In CI, check out the full history (`fetch-depth: 0` with `actions/checkout`), or every page gets the date of the latest commit. A commit that touches many files at once (a rename or bulk edit) marks them all as updated; set `lastmod` on those pages to keep a meaningful date.
 
 `robots.txt` needs `enableRobotsTXT = true` in the site config. It allows crawling only in production builds (`hugo`); `hugo server` serves `Disallow: /`.
+
+Every image is offered at its original width (up to 2400px) as well as smaller sizes, and never upscaled, so for sharp results on high-resolution screens save covers and screenshots at least 1500px wide.
 
 Bundle images are found by name: `*feature*` then `*cover*` for the article image, `*thumb*` (matches `thumbnail.png` too) for cards.
 

@@ -59,7 +59,8 @@
         {{- $html := "" }}
         {{- with partial "page-image.html" (dict "page" . "kind" "cover") }}
           {{- if not (in (slice "svg" "gif") .MediaType.SubType) }}
-            {{- $html = printf `<p><img src="%s" alt=""></p>` (.Resize "1200x jpg q80").Permalink }}
+            {{- $w := cond (gt .Width 1200) 1200 .Width }}
+            {{- $html = printf `<p><img src="%s" alt=""></p>` (.Resize (printf "%dx %s" $w (partial "img-spec.html" (dict "img" . "format" "jpg")))).Permalink }}
           {{- end }}
         {{- end }}
         {{- $c := string .Content }}

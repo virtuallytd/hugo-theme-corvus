@@ -1,0 +1,28 @@
+{{- /*
+  Returns the format/quality/filter part of a Hugo image processing spec for a source image,
+  e.g. "webp lossless Lanczos" for a PNG or "webp q85 Lanczos" for a photo.
+
+  PNGs are usually graphics, icons or screenshots: lossy WebP blurs their edges and text and
+  shifts flat colours, so they're kept lossless. Settings (params.images):
+    quality = 85          lossy quality for photos (Hugo's default is 75)
+    filter = "Lanczos"    resampling filter (Hugo's default "Box" is fast but soft)
+    losslessPNG = true    keep PNG sources lossless
+  Context: dict "img" <resource> "format" (optional, default "webp")
+*/ -}}
+{{- $p := site.Params.images | default dict -}}
+{{- $q := $p.quality | default 85 -}}
+{{- $filter := $p.filter | default "Lanczos" -}}
+{{- $lossless := true -}}
+{{- if isset $p "losslesspng" }}{{ $lossless = eq $p.losslessPNG true }}{{ end -}}
+{{- $format := .format | default "webp" -}}
+{{- $png := eq .img.MediaType.SubType "png" -}}
+{{- $spec := "" -}}
+{{- if and $png $lossless (eq $format "webp") -}}
+  {{- $spec = printf "webp lossless %s" $filter -}}
+{{- else if and $png $lossless (eq $format "jpg") -}}
+  {{- /* Formats that can't be lossless (share images, feeds): keep PNG graphics as PNG. */ -}}
+  {{- $spec = printf "png %s" $filter -}}
+{{- else -}}
+  {{- $spec = printf "%s q%d %s" $format (int $q) $filter -}}
+{{- end -}}
+{{- return $spec -}}

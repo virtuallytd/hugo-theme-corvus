@@ -6,36 +6,43 @@
     alt    alt text
     class  CSS class
     sizes  sizes attribute (default "100vw")
-    widths slice of target widths (default 480 800 1200 1600)
+    widths slice of target widths (default 480 800 1200 1600). The original's own width is
+           always offered too (up to 2400px), so high-resolution screens get the full image
+           and nothing is ever upscaled.
     fill   e.g. "320x240" to crop to that box instead of resizing
     lazy   bool, default true
+  Quality, format and resampling come from _partials/img-spec.html.
 */ -}}
 {{- $img := .img -}}
 {{- $alt := .alt | default "" -}}
 {{- $lazy := cond (isset . "lazy") .lazy true -}}
 {{- $attrs := "" -}}
 {{- with .class }}{{ $attrs = printf ` class="%s"` . }}{{ end -}}
+{{- $spec := partial "img-spec.html" (dict "img" $img) -}}
 {{- if or (eq $img.MediaType.SubType "svg") (eq $img.MediaType.SubType "gif") -}}
   <img src="{{ $img.RelPermalink }}" alt="{{ $alt }}"{{ $attrs | safeHTMLAttr }}{{ if $lazy }} loading="lazy"{{ end }} decoding="async">
 {{- else if .fill -}}
-  {{- $one := $img.Fill (printf "%s smart webp" .fill) -}}
   {{- $parts := split .fill "x" -}}
-  {{- $two := $img.Fill (printf "%dx%d smart webp" (mul (int (index $parts 0)) 2) (mul (int (index $parts 1)) 2)) -}}
-  <img src="{{ $one.RelPermalink }}" srcset="{{ $one.RelPermalink }} 1x, {{ $two.RelPermalink }} 2x" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="{{ $alt }}"{{ $attrs | safeHTMLAttr }}{{ if $lazy }} loading="lazy"{{ end }} decoding="async">
+  {{- $w := int (index $parts 0) }}{{ $h := int (index $parts 1) -}}
+  {{- $one := $img.Fill (printf "%dx%d smart %s" $w $h $spec) -}}
+  {{- $set := slice (printf "%s 1x" $one.RelPermalink) -}}
+  {{- /* A 2x version only when the source is big enough, so it's never upscaled. */ -}}
+  {{- if and (ge $img.Width (mul $w 2)) (ge $img.Height (mul $h 2)) -}}
+    {{- $two := $img.Fill (printf "%dx%d smart %s" (mul $w 2) (mul $h 2) $spec) -}}
+    {{- $set = $set | append (printf "%s 2x" $two.RelPermalink) -}}
+  {{- end -}}
+  <img src="{{ $one.RelPermalink }}" srcset="{{ delimit $set ", " }}" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="{{ $alt }}"{{ $attrs | safeHTMLAttr }}{{ if $lazy }} loading="lazy"{{ end }} decoding="async">
 {{- else -}}
-  {{- $widths := .widths | default (slice 480 800 1200 1600) -}}
+  {{- $max := cond (gt $img.Width 2400) 2400 $img.Width -}}
+  {{- $widths := slice -}}
+  {{- range .widths | default (slice 480 800 1200 1600) }}{{ if lt . $max }}{{ $widths = $widths | append . }}{{ end }}{{ end -}}
+  {{- $widths = $widths | append $max -}}
   {{- $set := slice -}}
   {{- $fallback := "" -}}
   {{- range $widths -}}
-    {{- if le . $img.Width -}}
-      {{- $r := $img.Resize (printf "%dx webp" .) -}}
-      {{- $set = $set | append (printf "%s %dw" $r.RelPermalink .) -}}
-      {{- if or (not $fallback) (le . 800) }}{{ $fallback = $r }}{{ end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- if not $fallback -}}
-    {{- $fallback = $img.Resize (printf "%dx webp" $img.Width) -}}
-    {{- $set = slice (printf "%s %dw" $fallback.RelPermalink $img.Width) -}}
+    {{- $r := $img.Resize (printf "%dx %s" . $spec) -}}
+    {{- $set = $set | append (printf "%s %dw" $r.RelPermalink .) -}}
+    {{- if or (not $fallback) (le . 800) }}{{ $fallback = $r }}{{ end -}}
   {{- end -}}
   <img src="{{ $fallback.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ .sizes | default "100vw" }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}"{{ $attrs | safeHTMLAttr }}{{ if $lazy }} loading="lazy"{{ end }} decoding="async">
 {{- end -}}

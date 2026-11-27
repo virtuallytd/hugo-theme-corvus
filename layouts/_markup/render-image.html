@@ -12,7 +12,8 @@
     {{- /* Images wider than the text column link to a full-size copy (max 1920px), which the
            lightbox in main.js opens in place. Without JavaScript the link opens the image. */ -}}
     {{- if and (gt .Width 800) (not (in (slice "svg" "gif") .MediaType.SubType)) -}}
-      {{- $full := cond (gt .Width 1920) (.Resize "1920x webp q85") . -}}
+      {{- $full := . -}}
+      {{- if gt .Width 1920 }}{{ $full = .Resize (printf "1920x %s" (partial "img-spec.html" (dict "img" .))) }}{{ end -}}
       <a class="zoom" href="{{ $full.RelPermalink }}">{{ $tag }}</a>
     {{- else -}}
       {{- $tag -}}
