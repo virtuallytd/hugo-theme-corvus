@@ -1,0 +1,78 @@
+{{- /*
+  Returns the share image for a page as dict "img" <resource> "alt" <string>.
+
+  - A landscape cover image (feature or cover, 1.4:1 to 2.4:1) is cropped to 1200x630.
+  - A wider banner is letterboxed on the dark background.
+  - Anything else gets a generated card: section/date line, the title, the site
+    logo, and the page's square cover or thumbnail (app icons etc.) on the right.
+
+  Front matter `socialImage` (a bundle resource name) overrides both.
+*/ -}}
+{{- $p := . -}}
+{{- $img := "" -}}
+{{- $alt := "" -}}
+
+{{- $cover := partial "page-image.html" (dict "page" $p "kind" "cover") -}}
+{{- with $p.Params.socialImage }}{{ with $p.Resources.Get . }}{{ $cover = . }}{{ end }}{{ end -}}
+{{- $raster := and $cover (not (in (slice "svg" "gif") $cover.MediaType.SubType)) -}}
+
+{{- $ratio := 0.0 -}}
+{{- if $raster }}{{ $ratio = div (float $cover.Width) $cover.Height }}{{ end -}}
+{{- if and $raster (or $p.Params.socialImage (and (ge $ratio 1.4) (le $ratio 2.4))) -}}
+  {{- $img = $cover.Fill "1200x630 Center jpg q82" -}}
+  {{- $alt = $p.Params.featureAlt | default $p.Params.coverAlt | default $p.Title -}}
+{{- else if and $raster (gt $ratio 2.4) (resources.Get "images/social-base.png") -}}
+  {{- /* Very wide banners: letterbox on the dark background rather than cut off the sides. */ -}}
+  {{- $fit := $cover.Resize "1200x" -}}
+  {{- $img = (resources.Get "images/social-base.png").Crop "1200x630 Center" | images.Filter (images.Overlay $fit 0 (div (sub 630 $fit.Height) 2)) -}}
+  {{- $img = $img.Process "jpg q82" -}}
+  {{- $alt = $p.Params.featureAlt | default $p.Params.coverAlt | default $p.Title -}}
+{{- else if resources.Get "images/social-base.png" -}}
+  {{- $base := resources.Get "images/social-base.png" -}}
+
+  {{- /* What the card says. */ -}}
+  {{- $kicker := "" -}}
+  {{- $headline := $p.Title -}}
+  {{- if $p.IsHome -}}
+    {{- $kicker = site.Params.author.name | default "" -}}
+    {{- $headline = site.Params.author.headline | default site.Params.description | default site.Title -}}
+  {{- else if eq $p.Kind "term" -}}
+    {{- $kicker = $p.Parent.Title -}}
+  {{- else if and $p.Parent (not $p.Parent.IsHome) -}}
+    {{- $kicker = (site.GetPage $p.Section).Title -}}
+    {{- if and $p.IsPage (not (in (site.Params.article.undatedSections | default slice) $p.Section)) -}}
+      {{- $kicker = printf "%s · %s" $kicker ($p.Date | time.Format "2 January 2006") -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $headline = $headline | plainify | htmlUnescape -}}
+
+  {{- /* Square artwork (app icons, logos) sits on the right; text wraps in the space left of it. */ -}}
+  {{- $art := cond $raster $cover (partial "page-image.html" (dict "page" $p "kind" "thumb")) -}}
+  {{- if and $art (in (slice "svg" "gif") $art.MediaType.SubType) }}{{ $art = "" }}{{ end -}}
+  {{- $textW := cond (not $art) 1200 790 -}}
+
+  {{- $size := cond (gt (len $headline) 70) 50 (cond (gt (len $headline) 40) 60 72) -}}
+  {{- $text := $base.Crop (printf "%dx630 TopLeft" $textW) -}}
+  {{- $filters := slice -}}
+  {{- /* Inter Bold (OFL, assets/fonts) if present; otherwise Hugo's built-in Go font. */ -}}
+  {{- $font := resources.Get "fonts/Inter-Bold.ttf" -}}
+  {{- $opts := dict -}}
+  {{- with $font }}{{ $opts = dict "font" . }}{{ end -}}
+  {{- with $kicker }}{{ $filters = $filters | append (images.Text (upper .) (merge $opts (dict "color" "#a0a0aa" "size" 24 "x" 80 "y" 96))) }}{{ end -}}
+  {{- $filters = $filters | append (images.Text $headline (merge $opts (dict "color" "#ffffff" "size" $size "linespacing" 12 "x" 80 "y" 150))) -}}
+  {{- $text = $text | images.Filter $filters -}}
+
+  {{- $layers := slice (images.Overlay $text 0 0) -}}
+  {{- with site.Params.header.logo }}{{ with resources.Get . }}
+    {{- $logo := .Resize "x52" -}}
+    {{- $layers = $layers | append (images.Overlay $logo 80 (sub 630 (add 72 $logo.Height))) -}}
+  {{- end }}{{ end -}}
+  {{- with $art -}}
+    {{- $a := .Fit "330x330" -}}
+    {{- $layers = $layers | append (images.Overlay $a (sub 1200 (add 90 $a.Width)) (div (sub 630 $a.Height) 2)) -}}
+  {{- end -}}
+  {{- $img = $base | images.Filter $layers -}}
+  {{- $alt = cond (eq $kicker "") $headline (printf "%s: %s" $kicker $headline) -}}
+{{- end -}}
+
+{{- return (dict "img" $img "alt" $alt) -}}

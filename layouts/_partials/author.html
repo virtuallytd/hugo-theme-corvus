@@ -1,0 +1,14 @@
+{{- $a := site.Params.author }}
+{{- with $a.name }}
+  <aside class="author">
+    {{- with $a.image }}{{ with resources.Get . }}
+      {{ partial "img.html" (dict "img" . "fill" "56x56" "alt" "" "class" "avatar") }}
+    {{- end }}{{ end }}
+    <div>
+      <p class="author-name">
+        {{- with site.GetPage "/about" }}<a href="{{ .RelPermalink }}">{{ $a.name }}</a>{{ else }}{{ $a.name }}{{ end -}}
+      </p>
+      {{- with $a.bio | default $a.headline }}<p>{{ . | markdownify }}</p>{{ end }}
+    </div>
+  </aside>
+{{- end }}

@@ -1,0 +1,85 @@
+# Corvus interface text. Copy this file to your site's i18n/ folder to reword
+# any label, or add i18n/<lang>.toml to translate the theme.
+# {{ .Name }}-style placeholders are filled in by the templates.
+
+# Page furniture
+skipToContent = "Skip to content"
+mainNav = "Main"
+footerNav = "Footer"
+search = "Search"
+searchShortcut = "Search (/)"
+toggleDarkMode = "Toggle dark mode"
+backToTop = "Back to top"
+linkToSection = "Link to this section"
+rss = "RSS"
+
+# Home
+greeting = "Hi, I'm {{ .Name }}."
+moreAboutMe = "More about me →"
+latestSection = "Latest {{ .Section }}"
+allSection = "All {{ .Section }} →"
+
+# Lists
+nothingHere = "Nothing here yet."
+draft = "Draft"
+externalLink = "external link"
+moreAbout = "More about {{ .Title }}"
+
+# Pagination
+pagination = "Pagination"
+newerPosts = "← Newer posts"
+olderPosts = "Older posts →"
+pageOf = "Page {{ .Page }} of {{ .Total }}"
+pageN = "Page {{ .Page }}"
+
+# Articles
+contents = "Contents"
+tags = "Tags"
+updated = "Updated"
+related = "Related"
+newer = "Newer →"
+older = "← Older"
+moreIn = "More in {{ .Section }}"
+series = "Series"
+seriesPart = "Part {{ .Part }} of {{ .Total }} in"
+seriesNext = "Next in {{ .Name }} · Part {{ .Part }} of {{ .Total }}"
+
+# Sharing
+share = "Share"
+shareNative = "Share…"
+copyLink = "Copy link"
+copied = "Copied"
+copyFailed = "Copy failed"
+copyCode = "Copy"
+
+# Search
+searchPlaceholder = "Search posts, projects and links"
+closeSearch = "Close search"
+searchNoResults = "No results for “{q}”"
+searchFor = "Search for “{q}”"
+searchSite = "Search the site"
+searchSectionPage = "Page"
+
+# Lightbox
+imageViewer = "Image viewer"
+closeImage = "Close"
+previousImage = "Previous image"
+nextImage = "Next image"
+
+# 404
+notFoundKicker = "Error 404"
+notFoundTitle = "Page not found"
+notFoundText = "That page doesn't exist, or it has moved."
+goHome = "Go to the home page"
+sections = "Sections"
+latestPosts = "Latest posts"
+
+# Generated descriptions (search results and link previews)
+termDescription = "Everything on {{ .Site }} tagged “{{ .Term }}”."
+taxonomyDescription = "All {{ .Taxonomy }} used on {{ .Site }}."
+sectionDescription = "{{ .Section }} from {{ .Site }}"
+
+# Tables (keys with plural forms) must come last in TOML.
+[readingTime]
+one = "{{ .Count }} min read"
+other = "{{ .Count }} min read"

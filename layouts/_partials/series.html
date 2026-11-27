@@ -1,0 +1,49 @@
+{{- /*
+  Series navigation. A page joins a series with front matter `series: "Name"`
+  (a list also works, e.g. when the site defines a `series` taxonomy; the first entry is used).
+  Parts are ordered by `seriesPart` when set (set it on every part or none), otherwise by date.
+
+  Context: dict "page" <page> "mode" "box"|"next"
+    box:  "Part 2 of 3" box listing every part
+    next: link to the next part, if there is one
+*/ -}}
+{{- $p := .page -}}
+{{- $name := partial "series-name.html" $p -}}
+{{- with $name -}}
+  {{- $parts := slice -}}
+  {{- range site.RegularPages -}}
+    {{- if eq (lower (partial "series-name.html" .)) (lower $name) -}}
+      {{- $key := add (mul (int (.Params.seriesPart | default 0)) 10000000000) .Date.Unix -}}
+      {{- $parts = $parts | append (dict "page" . "key" $key) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $parts = sort $parts "key" -}}
+  {{- $n := len $parts -}}
+  {{- if ge $n 2 -}}
+    {{- $i := 0 -}}
+    {{- range $k, $v := $parts }}{{ if eq $v.page.Permalink $p.Permalink }}{{ $i = $k }}{{ end }}{{ end -}}
+    {{- /* Link the series name to its taxonomy page if the site has one. */ -}}
+    {{- $seriesPage := site.GetPage (printf "/series/%s" (urlize $name)) -}}
+    {{- if eq $.mode "box" }}
+      <details class="series"{{ if le $n 5 }} open{{ end }}>
+        <summary>
+          <span class="series-kicker">{{ T "series" }}</span>
+          {{ T "seriesPart" (dict "Part" (add $i 1) "Total" $n) }}
+          {{ with $seriesPage }}<a href="{{ .RelPermalink }}">{{ $name }}</a>{{ else }}<strong>{{ $name }}</strong>{{ end }}
+        </summary>
+        <ol>
+          {{- range $k, $v := $parts }}{{ with $v.page }}
+            <li>{{ if eq $k $i }}<span aria-current="page">{{ .LinkTitle }}</span>{{ else }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</li>
+          {{- end }}{{ end }}
+        </ol>
+      </details>
+    {{- else if lt (add $i 1) $n }}
+      {{- with (index $parts (add $i 1)).page }}
+      <a class="series-next" href="{{ .RelPermalink }}">
+        <span>{{ T "seriesNext" (dict "Name" $name "Part" (add $i 2) "Total" $n) }}</span>
+        {{ .LinkTitle }} →
+      </a>
+      {{- end }}
+    {{- end }}
+  {{- end -}}
+{{- end -}}

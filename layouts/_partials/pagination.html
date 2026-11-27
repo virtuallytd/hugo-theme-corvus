@@ -1,0 +1,8 @@
+{{- /* Newer/older links for a paginated archive. Context: paginator. */ -}}
+{{- if gt .TotalPages 1 }}
+<nav class="pagination" aria-label="{{ T "pagination" }}">
+  {{- with .Prev }}<a class="pg-newer" rel="prev" href="{{ .URL }}">{{ T "newerPosts" }}</a>{{ else }}<span></span>{{ end }}
+  <span class="pg-status">{{ T "pageOf" (dict "Page" .PageNumber "Total" .TotalPages) }}</span>
+  {{- with .Next }}<a class="pg-older" rel="next" href="{{ .URL }}">{{ T "olderPosts" }}</a>{{ else }}<span></span>{{ end }}
+</nav>
+{{- end }}

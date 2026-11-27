@@ -1,0 +1,12 @@
+{{- /* Date, updated date and reading time for a page. Context: page. */ -}}
+{{- $fmt := site.Params.dateFormat | default ":date_long" -}}
+<p class="meta">
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format $fmt }}</time>
+  {{- if and site.Params.article.showDateUpdated (gt (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+    <span class="sep">·</span> {{ T "updated" }} <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod | time.Format $fmt }}</time>
+  {{- end }}
+  {{- if site.Params.article.showReadingTime }}
+    <span class="sep">·</span> {{ T "readingTime" .ReadingTime }}
+  {{- end }}
+  {{- if .Draft }} <span class="badge">{{ T "draft" }}</span>{{ end }}
+</p>

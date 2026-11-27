@@ -1,0 +1,25 @@
+{{- /*
+  Vertical timeline: a line down the left, a marker per year, a dot per page.
+  Context: dict "pages" <pages> "summary" bool
+*/ -}}
+<div class="timeline">
+  {{- range .pages.GroupByDate "2006" }}
+    <section class="tl-year" aria-labelledby="y{{ .Key }}">
+      <h2 class="tl-year-label" id="y{{ .Key }}">{{ .Key }} <span class="count">{{ len .Pages }}</span></h2>
+      <ol class="tl-items">
+        {{- range .Pages }}
+          <li class="tl-item">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January" }}</time>
+            <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+            {{- if .Draft }} <span class="badge">{{ T "draft" }}</span>{{ end }}
+            {{- if $.summary }}
+              {{- with or (partial "summary.html" .) .Description }}
+                <p>{{ . }}</p>
+              {{- end }}
+            {{- end }}
+          </li>
+        {{- end }}
+      </ol>
+    </section>
+  {{- end }}
+</div>

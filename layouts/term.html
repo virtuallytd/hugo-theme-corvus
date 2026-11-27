@@ -1,0 +1,11 @@
+{{ define "main" }}
+  <header class="page-header">
+    <p class="kicker"><a href="{{ .Parent.RelPermalink }}">{{ .Parent.Title }}</a></p>
+    <h1>{{ .Title }}</h1>
+  </header>
+  {{- $pager := partial "pager.html" . }}
+  {{- $pages := .Pages }}
+  {{- if $pager }}{{ $pages = $pager.Pages }}{{ end }}
+  {{ partial "post-list.html" (dict "pages" $pages "byYear" true "summary" false) }}
+  {{- with $pager }}{{ partial "pagination.html" . }}{{ end }}
+{{ end }}

@@ -1,0 +1,11 @@
+{{- /*
+  Callout box.
+    {{< callout type="warning" title="Back up first" >}}
+    Markdown **works** here.
+    {{< /callout >}}
+  type: note (default), tip, important, warning, caution. Also accepted as the first positional argument.
+  title: optional; defaults to the type name.
+*/ -}}
+{{- $type := .Get "type" | default (.Get 0) | default "note" -}}
+{{- $content := .InnerDeindent | .Page.RenderString (dict "display" "block") -}}
+{{- partial "callout-box.html" (dict "type" $type "title" (.Get "title") "content" $content) -}}

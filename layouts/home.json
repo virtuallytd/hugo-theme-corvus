@@ -1,0 +1,25 @@
+{{- /*
+  Search index used by the search dialog.
+  params.search.fullText (default true) adds each page's plain text so the body is searchable too.
+  It's downloaded once, the first time a visitor opens search.
+*/ -}}
+{{- $full := true -}}
+{{- with site.Params.search }}{{ if isset . "fulltext" }}{{ $full = eq .fullText true }}{{ end }}{{ end -}}
+{{- $items := slice -}}
+{{- range site.RegularPages -}}
+  {{- $item := dict
+    "title" .Title
+    "url" .RelPermalink
+    "section" (cond (.Parent.IsHome) (T "searchSectionPage") .Parent.Title)
+    "date" (.Date.Format "2006-01-02")
+    "summary" (partial "description.html" .)
+    "tags" (.Params.tags | default slice)
+  -}}
+  {{- if $full }}
+    {{- /* From .Content minus heading anchors ("#"), as plain text with entities decoded. */ -}}
+    {{- $body := .Content | replaceRE `<a class="anchor"[^>]*>#</a>` "" | plainify | htmlUnescape -}}
+    {{- $item = merge $item (dict "body" ($body | replaceRE `\s+` " " | strings.TrimSpace)) -}}
+  {{- end -}}
+  {{- $items = $items | append $item -}}
+{{- end -}}
+{{- $items | jsonify -}}

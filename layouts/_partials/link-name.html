@@ -1,0 +1,7 @@
+{{- /* Display name for an author.links key such as "github" or "stack-overflow". */ -}}
+{{- $names := dict
+  "github" "GitHub" "gitlab" "GitLab" "linkedin" "LinkedIn" "twitter" "X / Twitter"
+  "x" "X" "youtube" "YouTube" "stack-overflow" "Stack Overflow" "email" "Email"
+  "mastodon" "Mastodon" "bluesky" "Bluesky" "link" "Website"
+-}}
+{{- return (index $names . | default (. | humanize)) -}}

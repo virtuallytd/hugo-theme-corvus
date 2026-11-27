@@ -1,0 +1,69 @@
+{{- /* Full article view. Context: page. Used by single pages and by project sections (branch bundles). */ -}}
+{{- $art := site.Params.article }}
+{{- /* Articles live in a section. Root pages (About, Privacy) and undated sections (Projects) skip dates, tags and author. */}}
+{{- $isArticle := and (not .Parent.IsHome) (not (in ($art.undatedSections | default slice) .Section)) }}
+{{- $toc := partial "flag.html" (dict "page" . "key" "showTableOfContents" "default" true) }}
+{{- $hasToc := and $toc (gt (len (findRE "<li" .TableOfContents)) 2) }}
+<article class="article{{ if $hasToc }} has-toc{{ end }}">
+  {{- /* On wide screens the contents sit in a sticky sidebar; below that, a collapsible box above the text. */}}
+  {{- if $hasToc }}
+    <nav class="toc-side" aria-label="{{ T "contents" }}">
+      <p class="section-label">{{ T "contents" }}</p>
+      {{ .TableOfContents }}
+    </nav>
+  {{- end }}
+  <header class="page-header">
+    {{- if $isArticle }}
+      {{- with .Parent }}<p class="kicker"><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
+    {{- end }}
+    <h1>{{ .Title }}</h1>
+    {{- if $isArticle }}{{ partial "page-meta.html" . }}{{ end }}
+  </header>
+
+  {{- with partial "page-image.html" (dict "page" . "kind" "cover") }}
+    <figure class="cover">
+      {{ partial "img.html" (dict "img" . "alt" ($.Params.featureAlt | default $.Params.coverAlt | default "") "sizes" "(min-width: 50rem) 46rem, 100vw" "lazy" false) }}
+      {{- with $.Params.coverCaption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+    </figure>
+  {{- end }}
+
+  {{- partial "series.html" (dict "page" . "mode" "box") }}
+
+  {{- if $hasToc }}
+    <details class="toc">
+      <summary>{{ T "contents" }}</summary>
+      {{ .TableOfContents }}
+    </details>
+  {{- end }}
+
+  <div class="prose">
+    {{ .Content }}
+  </div>
+
+  {{- partial "series.html" (dict "page" . "mode" "next") }}
+
+  {{- if and $isArticle .Params.tags }}
+    <ul class="tags" aria-label="{{ T "tags" }}">
+      {{- range .GetTerms "tags" }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+    </ul>
+  {{- end }}
+
+  {{- /* Share on articles and project pages. Root pages (About, Privacy) only when their front matter says showSharing: true. */}}
+  {{- $share := partial "flag.html" (dict "page" . "key" "showSharing" "default" true) }}
+  {{- if .Parent.IsHome }}{{ $share = eq .Params.showSharing true }}{{ end }}
+  {{- if $share }}
+    {{ partial "share.html" . }}
+  {{- end }}
+
+  {{- if and $isArticle (partial "flag.html" (dict "page" . "key" "showAuthor" "default" true)) }}
+    {{ partial "author.html" . }}
+  {{- end }}
+
+  {{- if and $isArticle (partial "flag.html" (dict "page" . "key" "showRelated" "default" true)) }}
+    {{ partial "related.html" . }}
+  {{- end }}
+
+  {{- if and $isArticle (partial "flag.html" (dict "page" . "key" "showPagination" "default" true)) }}
+    {{ partial "prev-next.html" . }}
+  {{- end }}
+</article>

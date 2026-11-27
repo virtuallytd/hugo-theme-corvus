@@ -1,0 +1,16 @@
+<ul class="posts">
+  {{- range .pages }}
+    <li>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $.fmt }}</time>
+      <div>
+        <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+        {{- if .Draft }} <span class="badge">{{ T "draft" }}</span>{{ end }}
+        {{- if $.summary }}
+          {{- with or (partial "summary.html" .) .Description }}
+            <p>{{ . }}</p>
+          {{- end }}
+        {{- end }}
+      </div>
+    </li>
+  {{- end }}
+</ul>

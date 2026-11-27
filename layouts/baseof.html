@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "en" }}">
+<head>
+  {{- partial "head.html" . }}
+</head>
+<body>
+  <a class="skip" href="#main">{{ T "skipToContent" }}</a>
+  {{ partial "header.html" . }}
+  <main id="main" class="wrap">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+  {{ partial "search.html" . }}
+  <button type="button" class="to-top" data-to-top aria-label="{{ T "backToTop" }}" title="{{ T "backToTop" }}">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+  {{- /* Interface text for main.js, from i18n/. */}}
+  {{- $strings := dict }}
+  {{- range slice "copyCode" "copied" "copyFailed" "copyLink" "searchNoResults" "searchFor" "imageViewer" "closeImage" "previousImage" "nextImage" }}
+    {{- $strings = merge $strings (dict . (T .)) }}
+  {{- end }}
+  <script type="application/json" id="corvus-i18n">{{ $strings | jsonify | safeJS }}</script>
+  {{- with resources.Get "js/main.js" }}
+    {{- $js := . | js.Build (dict "minify" true) | fingerprint }}
+    <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{- end }}
+  {{- if templates.Exists "_partials/hooks/body-end.html" }}{{ partial "hooks/body-end.html" . }}{{ end }}
+</body>
+</html>

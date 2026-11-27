@@ -1,0 +1,18 @@
+{{- /*
+  Search engine ownership verification, from params.verification (the same keys Congo used):
+    [params.verification]  google = "…"  bing = "…"  yandex = "…"  pinterest = "…"
+*/ -}}
+{{- with site.Params.verification -}}
+  {{- with .google }}
+<meta name="google-site-verification" content="{{ . }}">
+  {{- end }}
+  {{- with .bing }}
+<meta name="msvalidate.01" content="{{ . }}">
+  {{- end }}
+  {{- with .yandex }}
+<meta name="yandex-verification" content="{{ . }}">
+  {{- end }}
+  {{- with .pinterest }}
+<meta name="p:domain_verify" content="{{ . }}">
+  {{- end }}
+{{- end -}}

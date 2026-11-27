@@ -1,0 +1,8 @@
+{{- /* GitHub-style alerts (> [!NOTE], > [!WARNING] ...) render as callout boxes; other blockquotes stay plain. */ -}}
+{{- if eq .Type "alert" -}}
+  {{- partial "callout-box.html" (dict "type" .AlertType "title" .AlertTitle "content" .Text) -}}
+{{- else -}}
+<blockquote{{ with .Attributes.class }} class="{{ . }}"{{ end }}>
+  {{ .Text }}
+</blockquote>
+{{- end -}}

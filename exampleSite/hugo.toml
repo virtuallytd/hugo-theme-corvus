@@ -1,0 +1,52 @@
+# Example site for the Corvus theme. From the theme's folder:
+#   hugo server --source exampleSite --themesDir ../..
+# (The theme folder must be called hugo-theme-corvus, or pass --theme <folder name>.)
+baseURL = "https://example.org/"
+title = "Corvus"
+theme = "hugo-theme-corvus"
+enableRobotsTXT = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[markup.goldmark.renderer]
+  unsafe = true
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
+[markup.highlight]
+  noClasses = false
+
+[params]
+  description = "An example site for the Corvus Hugo theme."
+  dateFormat = "2 January 2006"
+  [params.author]
+    name = "Alex Example"
+    headline = "Notes on infrastructure, automation and the tools I build."
+    links = [
+      { github = "https://github.com/" },
+      { mastodon = "https://mastodon.social/" },
+    ]
+  [params.homepage]
+    showSections = ["posts", "projects"]
+
+[[menus.main]]
+  name = "Posts"
+  pageRef = "posts"
+  weight = 10
+[[menus.main]]
+  name = "Tags"
+  pageRef = "tags"
+  weight = 20
+[[menus.main]]
+  name = "Projects"
+  pageRef = "projects"
+  weight = 30
+[[menus.main]]
+  identifier = "search"
+  weight = 99
+  [menus.main.params]
+    action = "search"
+
+[[menus.footer]]
+  name = "About"
+  pageRef = "about"

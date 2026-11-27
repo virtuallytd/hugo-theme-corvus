@@ -1,0 +1,35 @@
+{{- /*
+  Related pages from the same section, ranked by shared tags, then newest first.
+  Done by hand rather than with .Related because Hugo's default related config
+  leaves out newer pages, and a theme can't change that config.
+  Context: page. Limit: params.article.relatedLimit (default 3).
+*/ -}}
+{{- $mine := slice -}}
+{{- range .Params.tags }}{{ $mine = $mine | append (lower .) }}{{ end -}}
+{{- if $mine -}}
+  {{- $scored := slice -}}
+  {{- range (site.GetPage .Section).RegularPagesRecursive -}}
+    {{- if ne .Permalink $.Permalink -}}
+      {{- $theirs := slice -}}
+      {{- range .Params.tags }}{{ $theirs = $theirs | append (lower .) }}{{ end -}}
+      {{- $n := len (intersect $mine $theirs) -}}
+      {{- if gt $n 0 -}}
+        {{- /* One sortable key: shared-tag count first, publish date second. */ -}}
+        {{- $scored = $scored | append (dict "page" . "key" (add (mul $n 10000000000) .Date.Unix)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with first (site.Params.article.relatedLimit | default 3) (sort $scored "key" "desc") }}
+    <nav class="related" aria-labelledby="related-heading">
+      <h2 class="section-label" id="related-heading">{{ T "related" }}</h2>
+      <ul>
+        {{- range . }}{{ with .page }}
+          <li>
+            <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
+          </li>
+        {{- end }}{{ end }}
+      </ul>
+    </nav>
+  {{- end -}}
+{{- end -}}

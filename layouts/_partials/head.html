@@ -1,0 +1,66 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- /* Page 2 onwards of a paginated archive get their own title and canonical URL. */}}
+{{- $pager := partial "pager.html" . }}
+{{- $canonical := .Permalink }}
+{{- $pageTitle := .Title }}
+{{- if and $pager (gt $pager.PageNumber 1) }}
+  {{- $canonical = $pager.URL | absURL }}
+  {{- $pageTitle = printf "%s · %s" .Title (T "pageN" (dict "Page" $pager.PageNumber)) }}
+{{- end }}
+{{- $title := cond .IsHome site.Title (printf "%s · %s" $pageTitle site.Title) }}
+<title>{{ $title }}</title>
+{{- $desc := partial "description.html" . }}
+{{- with $desc }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+{{- with .Keywords }}
+<meta name="keywords" content="{{ delimit . ", " }}">
+{{- end }}
+{{- with site.Params.author.name }}
+<meta name="author" content="{{ . }}">
+{{- end }}
+<link rel="canonical" href="{{ $canonical }}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+{{- /* Keep drafts, dev builds, the 404 page and (by default) thin tag pages out of search results. */}}
+{{- $noindex := or .Draft hugo.IsDevelopment (eq .Kind "404") .Params.noindex }}
+{{- if and (in (slice "taxonomy" "term") .Kind) (site.Params.seo.noindexTaxonomies | default true) }}{{ $noindex = true }}{{ end }}
+{{- if $noindex }}
+<meta name="robots" content="noindex, follow">
+{{- else }}
+<meta name="robots" content="index, follow, max-image-preview:large">
+{{- end }}
+
+{{- /* Apply the saved theme before first paint so there is no flash. */}}
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+{{- $css := slice (resources.Get "css/main.css") (resources.Get "css/chroma-light.css") (resources.Get "css/chroma-dark.css") }}
+{{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end }}
+{{- $style := $css | resources.Concat "css/site.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+
+{{- range .AlternativeOutputFormats }}
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{- end }}
+{{- if not .IsHome }}{{ with site.Home.OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{- end }}{{ end }}
+
+<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+{{- with partialCached "manifest.html" . }}
+<link rel="manifest" href="{{ .RelPermalink }}">
+{{- end }}
+
+{{- partial "verification.html" . }}
+{{- partial "seo.html" . }}
+{{- partial "schema.html" . }}
+
+{{- partial "analytics.html" . }}
+
+{{- /* Site hooks. extend-head.html is kept for compatibility with Congo-era sites. */}}
+{{- if templates.Exists "_partials/hooks/head-end.html" }}{{ partial "hooks/head-end.html" . }}{{ end }}
+{{- if templates.Exists "_partials/extend-head.html" }}{{ partial "extend-head.html" . }}{{ end }}

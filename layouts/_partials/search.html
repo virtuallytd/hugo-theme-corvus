@@ -1,0 +1,14 @@
+{{- /* Search dialog. Shown only when the main menu has an item with params.action = "search" and the home page outputs JSON. */ -}}
+{{- $enabled := false -}}
+{{- range site.Menus.main }}{{ if eq .Params.action "search" }}{{ $enabled = true }}{{ end }}{{ end -}}
+{{- with site.Home.OutputFormats.Get "json" -}}
+  {{- if $enabled }}
+<dialog class="search" data-search data-index="{{ .RelPermalink }}" aria-label="{{ T "search" }}">
+  <form method="dialog" role="search">
+    <input type="search" placeholder="{{ T "searchPlaceholder" }}" aria-label="{{ T "search" }}" autocomplete="off" spellcheck="false">
+    <button type="submit" class="icon-btn" aria-label="{{ T "closeSearch" }}">Esc</button>
+  </form>
+  <ul class="search-results" aria-live="polite"></ul>
+</dialog>
+  {{- end }}
+{{- end -}}

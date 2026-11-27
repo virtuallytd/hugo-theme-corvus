@@ -1,0 +1,36 @@
+{{- /*
+  Share links. Plain links (no third-party scripts or tracking), a copy-link button,
+  and the device share sheet where the browser supports it.
+  Buttons come from params.article.sharingLinks, in order. Besides the networks below,
+  "native" is the device share sheet (shown only where the browser supports it) and
+  "copy" is a copy-link button.
+*/ -}}
+{{- $url := .Permalink -}}
+{{- $u := $url | urlquery -}}
+{{- /* urlquery encodes spaces as "+", which mailto: and URL fragments show literally. */ -}}
+{{- $t := .Title | plainify | htmlUnescape | urlquery -}}
+{{- $t = replace $t "+" "%20" -}}
+{{- $networks := dict
+  "linkedin"   (dict "name" "LinkedIn"    "href" (printf "https://www.linkedin.com/sharing/share-offsite/?url=%s" $u))
+  "bluesky"    (dict "name" "Bluesky"     "href" (printf "https://bsky.app/intent/compose?text=%s%%20%s" $t $u))
+  "x"          (dict "name" "X"           "href" (printf "https://x.com/intent/post?url=%s&text=%s" $u $t))
+  "twitter"    (dict "name" "X"           "href" (printf "https://x.com/intent/post?url=%s&text=%s" $u $t))
+  "mastodon"   (dict "name" "Mastodon"    "href" (printf "https://tootpick.org/#text=%s%%20%s" $t $u))
+  "facebook"   (dict "name" "Facebook"    "href" (printf "https://www.facebook.com/sharer/sharer.php?u=%s" $u))
+  "reddit"     (dict "name" "Reddit"      "href" (printf "https://www.reddit.com/submit?url=%s&title=%s" $u $t))
+  "hackernews" (dict "name" "Hacker News" "href" (printf "https://news.ycombinator.com/submitlink?u=%s&t=%s" $u $t))
+  "email"      (dict "name" "Email"       "href" (printf "mailto:?subject=%s&body=%s" $t $u))
+-}}
+{{- $list := site.Params.article.sharingLinks | default (slice "native" "linkedin" "bluesky" "x" "hackernews" "reddit" "email" "copy") -}}
+<div class="share" data-share-url="{{ $url }}" data-share-title="{{ .Title | plainify }}">
+  <span class="share-label">{{ T "share" }}</span>
+  {{- range $list }}
+    {{- if eq . "native" }}
+      <button type="button" class="share-btn" data-share-native hidden>{{ T "shareNative" }}</button>
+    {{- else if eq . "copy" }}
+      <button type="button" class="share-btn" data-share-copy>{{ T "copyLink" }}</button>
+    {{- else }}{{ with index $networks . }}
+      <a class="share-btn" href="{{ .href | safeURL }}"{{ if ne .name "Email" }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .name }}</a>
+    {{- end }}{{ end }}
+  {{- end }}
+</div>

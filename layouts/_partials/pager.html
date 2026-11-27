@@ -1,0 +1,14 @@
+{{- /*
+  Returns the paginator for an archive page (a section such as Posts, or a tag page) when
+  params.list.paginate = true, otherwise false. Page size comes from the site's
+  [pagination] pagerSize (Hugo's default is 10). Project sections are never paginated.
+  head.html and the list templates both call this with the same pages, so Hugo reuses one paginator.
+*/ -}}
+{{- $on := false -}}
+{{- with site.Params.list }}{{ if isset . "paginate" }}{{ $on = eq .paginate true }}{{ end }}{{ end -}}
+{{- $pager := false -}}
+{{- if and $on (in (slice "section" "term") .Kind) (ne .Section "projects") -}}
+  {{- $pages := cond (eq .Kind "term") .Pages .RegularPagesRecursive -}}
+  {{- $pager = .Paginate $pages -}}
+{{- end -}}
+{{- return $pager -}}

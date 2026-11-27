@@ -1,0 +1,31 @@
+{{- /*
+  Builds /site.webmanifest (used when someone adds the site to a phone's home screen)
+  and returns it as a resource. Cached: built once per site.
+
+  Name: params.manifest.name or the site title; short name: params.manifest.shortName.
+  Icons: android-chrome-192x192.png and -512x512.png (the theme's crow, or the site's own files
+  of the same name), or params.manifest.icons (list of {src, sizes, type}).
+  Colours: params.manifest.themeColor / backgroundColor (default white).
+*/ -}}
+{{- $p := site.Params.manifest | default dict -}}
+{{- $icons := slice -}}
+{{- /* The theme ships both icons in static/; a site's own files with the same names replace them. */ -}}
+{{- with $p.icons -}}
+  {{- $icons = . -}}
+{{- else -}}
+  {{- range slice 192 512 -}}
+    {{- $icons = $icons | append (dict "src" (printf "android-chrome-%dx%d.png" . . | relURL) "sizes" (printf "%dx%d" . .) "type" "image/png" "purpose" "any") -}}
+  {{- end -}}
+{{- end -}}
+{{- $m := dict
+  "name" ($p.name | default site.Title)
+  "short_name" ($p.shortName | default site.Title)
+  "start_url" ("/" | relURL)
+  "scope" ("/" | relURL)
+  "display" ($p.display | default "standalone")
+  "theme_color" ($p.themeColor | default "#ffffff")
+  "background_color" ($p.backgroundColor | default "#ffffff")
+-}}
+{{- with partial "description.html" site.Home }}{{ $m = merge $m (dict "description" .) }}{{ end -}}
+{{- with $icons }}{{ $m = merge $m (dict "icons" .) }}{{ end -}}
+{{- return (resources.FromString "site.webmanifest" ($m | jsonify (dict "indent" "  "))) -}}

@@ -1,0 +1,10 @@
+{{- /*
+  Resolves an on/off setting: page front matter, then params.article, then a default.
+  Context: dict "page" <page> "key" "showAuthor" "default" true
+  (`default` the function can't be used here: it treats false as unset.)
+*/ -}}
+{{- $k := lower .key -}}
+{{- $v := .default -}}
+{{- with site.Params.article }}{{ if isset . $k }}{{ $v = index . $k }}{{ end }}{{ end -}}
+{{- if isset .page.Params $k }}{{ $v = index .page.Params $k }}{{ end -}}
+{{- return (cond (eq $v true) true false) -}}

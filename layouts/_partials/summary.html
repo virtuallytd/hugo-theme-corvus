@@ -1,0 +1,8 @@
+{{- /*
+  Returns a page's front matter summary as plain text, or "" when there isn't one.
+  A summary of only a zero-width space ("​") counts as empty.
+*/ -}}
+{{- $s := "" -}}
+{{- with .Params.summary }}{{ $s = . | plainify | htmlUnescape }}{{ end -}}
+{{- $s = replace $s "​" "" | strings.TrimSpace -}}
+{{- return $s -}}

@@ -1,0 +1,29 @@
+{{- $u := urls.Parse .Destination -}}
+{{- $res := "" -}}
+{{- if not $u.IsAbs -}}
+  {{- $res = or (.PageInner.Resources.Get $u.Path) (resources.Get $u.Path) -}}
+{{- end -}}
+{{- $alt := .PlainText -}}
+{{- $sizes := "(min-width: 50rem) 46rem, 100vw" -}}
+{{- if .IsBlock }}<figure>{{ end -}}
+{{- with $res -}}
+  {{- if eq .ResourceType "image" -}}
+    {{- $tag := partial "img.html" (dict "img" . "alt" $alt "sizes" $sizes "widths" (slice 480 800 1344)) -}}
+    {{- /* Images wider than the text column link to a full-size copy (max 1920px), which the
+           lightbox in main.js opens in place. Without JavaScript the link opens the image. */ -}}
+    {{- if and (gt .Width 800) (not (in (slice "svg" "gif") .MediaType.SubType)) -}}
+      {{- $full := cond (gt .Width 1920) (.Resize "1920x webp q85") . -}}
+      <a class="zoom" href="{{ $full.RelPermalink }}">{{ $tag }}</a>
+    {{- else -}}
+      {{- $tag -}}
+    {{- end -}}
+  {{- else -}}
+    <img src="{{ .RelPermalink }}" alt="{{ $alt }}" loading="lazy">
+  {{- end -}}
+{{- else -}}
+  <img src="{{ .Destination | safeURL }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+{{- end -}}
+{{- if .IsBlock -}}
+  {{- with .Title }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
+  </figure>
+{{- end -}}

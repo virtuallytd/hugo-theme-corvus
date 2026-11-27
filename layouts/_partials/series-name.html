@@ -1,0 +1,4 @@
+{{- /* Returns a page's series name from front matter `series` (string, or the first entry of a list), or "". */ -}}
+{{- $s := .Params.series -}}
+{{- if reflect.IsSlice $s }}{{ $s = index $s 0 }}{{ end -}}
+{{- return (cond (eq $s nil) "" (printf "%v" $s)) -}}

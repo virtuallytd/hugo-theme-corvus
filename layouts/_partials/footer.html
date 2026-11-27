@@ -1,0 +1,21 @@
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <nav class="footer-links" aria-label="{{ T "footerNav" }}">
+      {{- range site.Params.author.links }}
+        {{- range $name, $url := . }}
+          <a href="{{ $url }}" rel="me noopener">{{ partial "link-name.html" $name }}</a>
+        {{- end }}
+      {{- end }}
+      {{- with site.Home.OutputFormats.Get "rss" }}
+        <a href="{{ .RelPermalink }}">{{ T "rss" }}</a>
+      {{- end }}
+      {{- range site.Menus.footer }}
+        <a href="{{ .URL }}">{{ .Name }}</a>
+      {{- end }}
+    </nav>
+    <p class="copyright">
+      &copy; {{ now.Year }} {{ site.Params.author.name | default site.Title }}
+      {{- with site.Copyright }} · {{ . | markdownify }}{{ end }}
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,14 @@
+{{- /*
+  Finds a page bundle image.
+  Context: dict "page" <page> "kind" "cover"|"thumb"
+  cover: front matter `feature`/`cover` pattern, default *feature* then *cover*
+  thumb: front matter `thumbnail` pattern, default *thumb*, falling back to the cover
+*/ -}}
+{{- $p := .page -}}
+{{- $images := $p.Resources.ByType "image" -}}
+{{- $cover := or ($images.GetMatch ($p.Params.feature | default "*feature*")) ($images.GetMatch ($p.Params.cover | default "*cover*")) -}}
+{{- $out := $cover -}}
+{{- if eq .kind "thumb" -}}
+  {{- $out = or ($images.GetMatch ($p.Params.thumbnail | default "*thumb*")) $cover -}}
+{{- end -}}
+{{- return $out -}}

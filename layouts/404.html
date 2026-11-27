@@ -1,0 +1,37 @@
+{{ define "main" }}
+  {{- /*
+    404 page. The server must be set up to send it for missing URLs (Hugo only builds /404.html).
+    main.js turns the missing URL's last segment into a suggested search (data-404-search).
+  */}}
+  <section class="notfound">
+    <p class="kicker">{{ T "notFoundKicker" }}</p>
+    <h1>{{ T "notFoundTitle" }}</h1>
+    <p class="lede">{{ T "notFoundText" }}</p>
+
+    <div class="notfound-actions">
+      {{- with site.Home.OutputFormats.Get "json" }}
+        <button type="button" class="notfound-search" data-search-open data-404-search hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>{{ T "searchSite" }}</span>
+        </button>
+      {{- end }}
+      <a class="notfound-home" href="{{ site.Home.RelPermalink }}">{{ T "goHome" }}</a>
+    </div>
+
+    {{- with site.Menus.main }}
+      <nav class="notfound-sections" aria-label="{{ T "sections" }}">
+        {{- range . }}{{ if not (eq .Params.action "search") }}<a href="{{ .URL }}">{{ .Name }}</a>{{ end }}{{ end }}
+      </nav>
+    {{- end }}
+  </section>
+
+  {{- $sections := site.Params.homepage.showSections | default (slice "posts") }}
+  {{- with site.GetPage (index $sections 0) }}
+    {{- with first 5 .RegularPagesRecursive }}
+      <section class="home-section notfound-recent">
+        <h2 class="section-label">{{ T "latestPosts" }}</h2>
+        {{ partial "post-list.html" (dict "pages" . "summary" false) }}
+      </section>
+    {{- end }}
+  {{- end }}
+{{ end }}

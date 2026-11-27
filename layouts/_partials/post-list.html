@@ -1,0 +1,22 @@
+{{- /*
+  Compact list of pages.
+  Context: dict "pages" <pages> "byYear" bool "summary" bool
+
+  Year-grouped lists render as a vertical timeline unless params.list.timeline = false.
+*/ -}}
+{{- $fmt := "2 Jan" -}}
+{{- $summary := cond (isset . "summary") .summary true -}}
+{{- $timeline := true -}}
+{{- with site.Params.list }}{{ if isset . "timeline" }}{{ $timeline = eq .timeline true }}{{ end }}{{ end -}}
+{{- if and .byYear $timeline -}}
+  {{ partial "timeline.html" (dict "pages" .pages "summary" $summary) }}
+{{- else if .byYear -}}
+  {{- range .pages.GroupByDate "2006" -}}
+    <section class="year">
+      <h2 class="year-label">{{ .Key }}</h2>
+      {{ partial "post-list-items.html" (dict "pages" .Pages "fmt" $fmt "summary" $summary) }}
+    </section>
+  {{- end -}}
+{{- else -}}
+  {{ partial "post-list-items.html" (dict "pages" .pages "fmt" "2 Jan 2006" "summary" $summary) }}
+{{- end -}}

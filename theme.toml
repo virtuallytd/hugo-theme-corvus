@@ -1,0 +1,26 @@
+name = "Corvus"
+license = "MIT"
+licenselink = "https://github.com/virtuallytd/hugo-theme-corvus/blob/main/LICENSE"
+description = "A small, fast blog theme: plain CSS, a few KB of JavaScript, light and dark mode, search, series, callouts, a timeline archive and generated share images."
+homepage = "https://github.com/virtuallytd/hugo-theme-corvus"
+tags = ["blog", "minimal", "clean", "responsive", "dark mode", "light", "search", "syntax highlighting", "technical", "personal", "portfolio"]
+features = [
+  "light and dark mode with a remembered toggle",
+  "full-text search with no library",
+  "timeline archives grouped by year",
+  "series navigation",
+  "callout boxes and GitHub-style alerts",
+  "contents sidebar on wide screens",
+  "click-to-enlarge images",
+  "generated 1200x630 share images",
+  "Open Graph, X cards and JSON-LD",
+  "full-content RSS",
+  "related posts",
+  "responsive WebP images",
+  "translatable interface text",
+]
+min_version = "0.158.0"
+
+[author]
+  name = "Tony Davis"
+  homepage = "https://virtuallytd.com"

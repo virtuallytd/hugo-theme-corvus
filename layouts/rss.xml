@@ -1,0 +1,75 @@
+{{- /*
+  RSS 2.0 feed with full content.
+
+  - Home feed: pages in params.rss.sections (default: site.MainSections, i.e. the biggest section).
+  - Section and tag feeds: that section's or tag's pages.
+  - params.rss.fullContent (default true) puts the whole post in <content:encoded>,
+    with links and images made absolute so they work in feed readers.
+  - Item count: the site's services.rss.limit (default: all).
+*/ -}}
+{{- $pages := slice -}}
+{{- if .IsHome -}}
+  {{- $sections := site.Params.rss.sections | default site.MainSections -}}
+  {{- $pages = where site.RegularPages "Section" "in" $sections -}}
+{{- else if .IsSection -}}
+  {{- $pages = .RegularPagesRecursive -}}
+{{- else -}}
+  {{- $pages = .RegularPages -}}
+{{- end -}}
+{{- $pages = $pages.ByDate.Reverse -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 }}{{ $pages = first $limit $pages }}{{ end -}}
+
+{{- $full := true -}}
+{{- with site.Params.rss }}{{ if isset . "fullcontent" }}{{ $full = eq .fullContent true }}{{ end }}{{ end -}}
+{{- $base := strings.TrimSuffix "/" site.Home.Permalink -}}
+{{- $rfc := "Mon, 02 Jan 2006 15:04:05 -0700" -}}
+
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ partial "description.html" . }}</description>
+    <generator>Hugo</generator>
+    <language>{{ site.Language.Locale }}</language>
+    {{- with site.Copyright }}
+    <copyright>{{ . | markdownify | plainify }}</copyright>
+    {{- end }}
+    {{- with $pages }}
+    <lastBuildDate>{{ (index . 0).Date.Format $rfc }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "rss" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType.Type | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <guid isPermaLink="true">{{ .Permalink }}</guid>
+      <pubDate>{{ .Date.Format $rfc }}</pubDate>
+      {{- with site.Params.author.name }}
+      <dc:creator>{{ . }}</dc:creator>
+      {{- end }}
+      {{- range .GetTerms "tags" }}
+      <category>{{ .LinkTitle }}</category>
+      {{- end }}
+      <description>{{ partial "description.html" . }}</description>
+      {{- if $full }}
+        {{- $html := "" }}
+        {{- with partial "page-image.html" (dict "page" . "kind" "cover") }}
+          {{- if not (in (slice "svg" "gif") .MediaType.SubType) }}
+            {{- $html = printf `<p><img src="%s" alt=""></p>` (.Resize "1200x jpg q80").Permalink }}
+          {{- end }}
+        {{- end }}
+        {{- $c := string .Content }}
+        {{- /* Feed readers need absolute URLs, and have no use for srcset/sizes or heading anchors. */}}
+        {{- $c = replaceRE `\s*<a class="anchor"[^>]*>#</a>` "" $c }}
+        {{- $c = replaceRE `\s(srcset|sizes)="[^"]*"` "" $c }}
+        {{- $c = replaceRE `(src|href)="/` (printf `${1}="%s/` $base) $c }}
+      <content:encoded>{{ printf "<![CDATA[%s%s]]>" $html (replace $c "]]>" "]]]]><![CDATA[>") | safeHTML }}</content:encoded>
+      {{- end }}
+    </item>
+    {{- end }}
+  </channel>
+</rss>

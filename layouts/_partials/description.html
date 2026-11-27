@@ -1,0 +1,13 @@
+{{- /* Returns the best plain-text description for a page, falling back to the site description. */ -}}
+{{- $d := "" -}}
+{{- with .Description }}{{ $d = . }}{{ end -}}
+{{- if not $d }}{{ $d = partial "summary.html" . }}{{ end -}}
+{{- if and (not $d) (eq .Kind "term") }}{{ $d = T "termDescription" (dict "Site" site.Title "Term" .Title) }}{{ end -}}
+{{- if and (not $d) (eq .Kind "taxonomy") }}{{ $d = T "taxonomyDescription" (dict "Taxonomy" (.Title | lower) "Site" site.Title) }}{{ end -}}
+{{- if and (not $d) (eq .Kind "section") -}}
+  {{- $headline := "" }}{{ with site.Params.author }}{{ with .headline }}{{ $headline = printf ": %s" . }}{{ end }}{{ end -}}
+  {{- $d = printf "%s%s" (T "sectionDescription" (dict "Section" .Title "Site" site.Title)) ($headline | default ".") -}}
+{{- end -}}
+{{- if not $d }}{{ with site.Params.description }}{{ $d = . }}{{ end }}{{ end -}}
+{{- if and (not $d) .IsHome }}{{ with site.Params.author.headline }}{{ $d = . }}{{ end }}{{ end -}}
+{{- return ($d | plainify | htmlUnescape | strings.TrimSpace) -}}

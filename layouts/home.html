@@ -1,0 +1,40 @@
+{{ define "main" }}
+  {{- $author := site.Params.author }}
+  <section class="intro">
+    {{- with $author.image }}{{ with resources.Get . }}
+      {{ partial "img.html" (dict "img" . "fill" "96x96" "alt" "" "class" "avatar" "lazy" false) }}
+    {{- end }}{{ end }}
+    <div>
+      <h1>{{ with $author.name }}{{ T "greeting" (dict "Name" (index (split . " ") 0)) }}{{ else }}{{ site.Title }}{{ end }}</h1>
+      {{- with .Content }}
+        <div class="lede">{{ . }}</div>
+      {{- else }}
+        {{- with $author.headline }}<p class="lede">{{ . | markdownify }}</p>{{ end }}
+        {{- with site.Params.description }}<p>{{ . | markdownify }}</p>{{ end }}
+      {{- end }}
+      {{- with site.GetPage "/about" }}<p><a href="{{ .RelPermalink }}">{{ T "moreAboutMe" }}</a></p>{{ end }}
+    </div>
+  </section>
+
+  {{- $limit := site.Params.homepage.recentLimit | default 5 }}
+  {{- /* Side by side on wide screens: the first section (posts) gets the wider column. */}}
+  <div class="home-sections">
+  {{- range site.Params.homepage.showSections | default (slice "posts") }}
+    {{- with site.GetPage . }}
+      {{- /* Projects can be branch bundles with sub-pages, so only take direct children there. */}}
+      {{- $pages := cond (eq .Type "projects") .Pages .RegularPagesRecursive }}
+      {{- if $pages }}
+        <section class="home-section">
+          <h2 class="section-label">{{ T "latestSection" (dict "Section" (.Title | lower)) }}</h2>
+          {{- if eq .Type "projects" }}
+            {{ partial "project-cards.html" (first $limit $pages.ByDate.Reverse) }}
+          {{- else }}
+            {{ partial "post-list.html" (dict "pages" (first $limit $pages) "summary" true) }}
+          {{- end }}
+          <p class="more"><a href="{{ .RelPermalink }}">{{ T "allSection" (dict "Section" (.Title | lower)) }}</a></p>
+        </section>
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  </div>
+{{ end }}

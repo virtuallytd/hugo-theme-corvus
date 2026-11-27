@@ -1,0 +1,18 @@
+{{- /* Grid of project cards. Context: pages. Honours `externalUrl` in front matter. */ -}}
+<ul class="cards">
+  {{- range . }}
+    {{- $href := .Params.externalUrl | default .RelPermalink }}
+    {{- $external := isset .Params "externalurl" }}
+    <li class="card">
+      {{- with partial "page-image.html" (dict "page" . "kind" "thumb") }}
+        <a href="{{ $href }}" tabindex="-1" aria-hidden="true"{{ if $external }} rel="external"{{ end }}>
+          {{ partial "img.html" (dict "img" . "fill" "96x96" "alt" "" "class" "card-img") }}
+        </a>
+      {{- end }}
+      <div>
+        <h3><a href="{{ $href }}"{{ if $external }} rel="external"{{ end }}>{{ .LinkTitle }}</a>{{ if $external }} <span aria-label="{{ T "externalLink" }}">↗</span>{{ end }}{{ if .Draft }} <span class="badge">{{ T "draft" }}</span>{{ end }}</h3>
+        {{- with .Description }}<p>{{ . }}</p>{{ end }}
+      </div>
+    </li>
+  {{- end }}
+</ul>

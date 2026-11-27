@@ -1,0 +1,16 @@
+{{- /* Links to the newer and older page in the same section. */ -}}
+{{- $pages := (site.GetPage .Section).RegularPagesRecursive.ByDate -}}
+{{- $a := $pages.Next . -}}
+{{- $b := $pages.Prev . -}}
+{{- $newer := "" }}{{ $older := "" -}}
+{{- range slice $a $b -}}
+  {{- with . -}}
+    {{- if $.Date.Before .Date }}{{ $newer = . }}{{ else }}{{ $older = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if or $newer $older }}
+  <nav class="prev-next" aria-label="{{ T "moreIn" (dict "Section" (site.GetPage .Section).Title) }}">
+    {{- with $older }}<a class="older" href="{{ .RelPermalink }}"><span>{{ T "older" }}</span>{{ .LinkTitle }}</a>{{ end }}
+    {{- with $newer }}<a class="newer" href="{{ .RelPermalink }}"><span>{{ T "newer" }}</span>{{ .LinkTitle }}</a>{{ end }}
+  </nav>
+{{- end }}
