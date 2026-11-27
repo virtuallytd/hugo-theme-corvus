@@ -1,4 +1,4 @@
-<img src="images/logo.svg" width="72" height="72" alt="Corvus logo: a crow's head cut out of a black circle">
+<img src="images/logo.png" width="96" height="96" alt="Corvus logo: a dark indigo crow's head against a periwinkle circle">
 
 # Corvus
 
