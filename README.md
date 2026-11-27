@@ -86,6 +86,7 @@ Site-level values the theme reads:
 | `params.seo.noindexTaxonomies` | `noindex, follow` on tag pages (default `true`) |
 | `params.seo.twitter` | X handle for `twitter:site`. Default: taken from a `twitter`/`x` entry in `author.links` |
 | `params.seo.ogLocale` | `og:locale`, e.g. `en_GB` (default: the language locale) |
+| `params.footer.showThemeAttribution` | "Built with Hugo and the Corvus theme" line in the footer, linking to both (default `true`) |
 | `params.manifest.name`, `shortName`, `themeColor`, `backgroundColor`, `display`, `icons` | Web app manifest (`/site.webmanifest`). Defaults: the site title, white, `standalone`, and the `android-chrome-192x192.png`/`-512x512.png` icons |
 | `params.sitemap.excludedKinds` | Page kinds left out of the sitemap (default `["taxonomy", "term"]`) |
 | `menus.main` | Header nav. An item with `params.action = "search"` becomes the search button |

@@ -12,6 +12,7 @@ toggleDarkMode = "Toggle dark mode"
 backToTop = "Back to top"
 linkToSection = "Link to this section"
 rss = "RSS"
+builtWith = "Built with {{ .Hugo }} and the {{ .Theme }} theme"
 
 # Home
 greeting = "Hi, I'm {{ .Name }}."

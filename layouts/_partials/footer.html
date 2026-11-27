@@ -17,5 +17,15 @@
       &copy; {{ now.Year }} {{ site.Params.author.name | default site.Title }}
       {{- with site.Copyright }} · {{ . | markdownify }}{{ end }}
     </p>
+    {{- /* "Built with Hugo and the Corvus theme". Off with params.footer.showThemeAttribution = false. */}}
+    {{- $show := true }}
+    {{- with site.Params.footer }}{{ if isset . "showthemeattribution" }}{{ $show = eq .showThemeAttribution true }}{{ end }}{{ end }}
+    {{- if $show }}
+    <p class="attribution">
+      {{- $hugo := `<a href="https://gohugo.io/" rel="noopener">Hugo</a>` }}
+      {{- $theme := `<a href="https://github.com/virtuallytd/hugo-theme-corvus" rel="noopener">Corvus</a>` }}
+      {{- T "builtWith" (dict "Hugo" $hugo "Theme" $theme) | safeHTML -}}
+    </p>
+    {{- end }}
   </div>
 </footer>
