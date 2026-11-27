@@ -61,6 +61,34 @@ Hugo doesn't apply a theme's `markup` settings, so add this to the site's `marku
 
 Syntax highlighting needs `[highlight] noClasses = false`, and raw HTML in posts (`<details>`, `<kbd>`, embeds) needs `[goldmark.renderer] unsafe = true`. `exampleSite/hugo.toml` has all three.
 
+## Colour schemes
+
+Pick one of four schemes; each sets the accent colour (links, buttons, the active menu item, timeline markers, highlights, the stripe on generated share images) in light and dark mode, all meeting WCAG AA contrast:
+
+```toml
+[params]
+  colorScheme = "iris"   # iris (default), ember, raven or paper
+```
+
+| Scheme | Look |
+| --- | --- |
+| `iris` | indigo and periwinkle, from the Corvus logo |
+| `ember` | charcoal and red |
+| `raven` | aubergine and violet |
+| `paper` | ink on warm paper (also tints the light-mode background) |
+
+For your own colours, override the variables in `assets/css/custom.css`:
+
+```css
+:root { --accent: #0f766e; --accent-strong: #14b8a6; --badge-bg: #ccfbf1; }
+:root[data-theme="dark"] { --accent: #5eead4; --accent-strong: #2dd4bf; --badge-bg: #133b37; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent: #5eead4; --accent-strong: #2dd4bf; --badge-bg: #133b37; }
+}
+```
+
+`--accent` must be readable on the page background (it's used for links and as button backgrounds); `--accent-strong` is only used for decoration.
+
 ## Configuration
 
 Site-level values the theme reads:

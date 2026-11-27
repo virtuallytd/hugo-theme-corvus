@@ -1,4 +1,6 @@
-{{- /* Grid of project cards. Context: pages. Honours `externalUrl` in front matter. */ -}}
+{{- /* Grid of project cards. Context: pages. Honours `externalUrl` in front matter.
+       The whole card is clickable: the title link stretches over it (see .card in main.css),
+       so each card is a single link for keyboard and screen-reader users. */ -}}
 <ul class="cards">
   {{- range . }}
     {{- $href := .Params.externalUrl | default .RelPermalink }}
@@ -11,9 +13,7 @@
       {{- $cover := partial "page-image.html" (dict "page" . "kind" "cover") }}
       {{- if and $thumb $cover (ne $thumb $cover) (lt (math.Min $thumb.Width $thumb.Height) 192) (gt (math.Min $cover.Width $cover.Height) (math.Min $thumb.Width $thumb.Height)) }}{{ $thumb = $cover }}{{ end }}
       {{- with $thumb }}
-        <a href="{{ $href }}" tabindex="-1" aria-hidden="true"{{ if $external }} rel="external"{{ end }}>
-          {{ partial "img.html" (dict "img" . "fill" "96x96" "anchor" "Center" "alt" "" "class" "card-img") }}
-        </a>
+        {{ partial "img.html" (dict "img" . "fill" "96x96" "anchor" "Center" "alt" "" "class" "card-img") }}
       {{- end }}
       <div>
         <h3><a href="{{ $href }}"{{ if $external }} rel="external"{{ end }}>{{ .LinkTitle }}</a>{{ if $external }} <span aria-label="{{ T "externalLink" }}">↗</span>{{ end }}{{ if .Draft }} <span class="badge">{{ T "draft" }}</span>{{ end }}</h3>

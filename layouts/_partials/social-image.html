@@ -16,19 +16,22 @@
 {{- with $p.Params.socialImage }}{{ with $p.Resources.Get . }}{{ $cover = . }}{{ end }}{{ end -}}
 {{- $raster := and $cover (not (in (slice "svg" "gif") $cover.MediaType.SubType)) -}}
 
+{{- $scheme := site.Params.colorScheme | default "iris" | lower -}}
+{{- /* Card background per colour scheme (the edge stripe uses its accent); unknown schemes use Iris. */ -}}
+{{- $baseImg := or (resources.Get (printf "images/social-base-%s.png" $scheme)) (resources.Get "images/social-base-iris.png") -}}
 {{- $ratio := 0.0 -}}
 {{- if $raster }}{{ $ratio = div (float $cover.Width) $cover.Height }}{{ end -}}
 {{- if and $raster (or $p.Params.socialImage (and (ge $ratio 1.4) (le $ratio 2.4))) -}}
   {{- $img = $cover.Fill (printf "1200x630 Center %s" (partial "img-spec.html" (dict "img" $cover "format" "jpg"))) -}}
   {{- $alt = $p.Params.featureAlt | default $p.Params.coverAlt | default $p.Title -}}
-{{- else if and $raster (gt $ratio 2.4) (resources.Get "images/social-base.png") -}}
+{{- else if and $raster (gt $ratio 2.4) $baseImg -}}
   {{- /* Very wide banners: letterbox on the dark background rather than cut off the sides. */ -}}
   {{- $fit := $cover.Resize (printf "1200x %s" (site.Params.images.filter | default "Lanczos")) -}}
-  {{- $img = (resources.Get "images/social-base.png").Crop "1200x630 Center" | images.Filter (images.Overlay $fit 0 (div (sub 630 $fit.Height) 2)) -}}
+  {{- $img = $baseImg.Crop "1200x630 Center" | images.Filter (images.Overlay $fit 0 (div (sub 630 $fit.Height) 2)) -}}
   {{- $img = $img.Process (partial "img-spec.html" (dict "img" $cover "format" "jpg")) -}}
   {{- $alt = $p.Params.featureAlt | default $p.Params.coverAlt | default $p.Title -}}
-{{- else if resources.Get "images/social-base.png" -}}
-  {{- $base := resources.Get "images/social-base.png" -}}
+{{- else if $baseImg -}}
+  {{- $base := $baseImg -}}
 
   {{- /* What the card says. */ -}}
   {{- $kicker := "" -}}

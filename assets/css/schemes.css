@@ -1,0 +1,45 @@
+/* Colour schemes. Choose with params.colorScheme (iris, ember, raven, paper; default iris),
+   which sets data-scheme on <html>. Each scheme sets, for light and dark mode:
+     --accent         links, hovers, button backgrounds (at least 4.5:1 on the page background)
+     --accent-strong  decorative accents: underlines, markers, borders (never behind text)
+     --badge-bg       tinted backgrounds for badges, highlights and search matches
+   A site can override any of these in assets/css/custom.css.
+   Specificity does the layering: scheme light (2 selectors) beats the default dark block when it
+   comes later, and every scheme's dark block (3 selectors) beats both. */
+
+/* --- Iris (default): indigo and periwinkle, from the Corvus logo --- */
+:root { --accent: #4f46e5; --accent-strong: #6366f1; --badge-bg: #eef2ff; }
+:root[data-theme="dark"] { --accent: #a5b4fc; --accent-strong: #818cf8; --badge-bg: #232052; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent: #a5b4fc; --accent-strong: #818cf8; --badge-bg: #232052; }
+}
+
+/* --- Ember: charcoal and red --- */
+:root[data-scheme="ember"] { --accent: #c62828; --accent-strong: #f03838; --badge-bg: #fde8e8; }
+:root[data-scheme="ember"][data-theme="dark"] { --accent: #ff7a7a; --accent-strong: #f03838; --badge-bg: #3a1a1a; }
+@media (prefers-color-scheme: dark) {
+  :root[data-scheme="ember"]:not([data-theme="light"]) { --accent: #ff7a7a; --accent-strong: #f03838; --badge-bg: #3a1a1a; }
+}
+
+/* --- Raven: aubergine and violet --- */
+:root[data-scheme="raven"] { --accent: #6d28d9; --accent-strong: #7c3aed; --badge-bg: #f3e8ff; }
+:root[data-scheme="raven"][data-theme="dark"] { --accent: #c4b5fd; --accent-strong: #a78bfa; --badge-bg: #2a1a4a; }
+@media (prefers-color-scheme: dark) {
+  :root[data-scheme="raven"]:not([data-theme="light"]) { --accent: #c4b5fd; --accent-strong: #a78bfa; --badge-bg: #2a1a4a; }
+}
+
+/* --- Paper: ink on warm paper (also tints the light-mode page) --- */
+:root[data-scheme="paper"] {
+  --accent: #27272a; --accent-strong: #18181b; --badge-bg: #ece8dd;
+  --bg: #faf8f3; --bg-soft: #f1eee6; --border: #e3dfd4; --code-bg: #f3f0e8;
+}
+:root[data-scheme="paper"][data-theme="dark"] {
+  --accent: #e7e7ea; --accent-strong: #d4d4d8; --badge-bg: #2a2a30;
+  --bg: #111113; --bg-soft: #1b1b1f; --border: #2c2c32; --code-bg: #0d1117;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-scheme="paper"]:not([data-theme="light"]) {
+    --accent: #e7e7ea; --accent-strong: #d4d4d8; --badge-bg: #2a2a30;
+    --bg: #111113; --bg-soft: #1b1b1f; --border: #2c2c32; --code-bg: #0d1117;
+  }
+}

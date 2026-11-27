@@ -6,6 +6,7 @@ homepage = "https://github.com/virtuallytd/hugo-theme-corvus"
 tags = ["blog", "minimal", "clean", "responsive", "dark mode", "light", "search", "syntax highlighting", "technical", "personal", "portfolio"]
 features = [
   "light and dark mode with a remembered toggle",
+  "four colour schemes (iris, ember, raven, paper)",
   "full-text search with no library",
   "timeline archives grouped by year",
   "series navigation",

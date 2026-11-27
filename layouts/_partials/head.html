@@ -36,7 +36,7 @@
 {{- /* Apply the saved theme before first paint so there is no flash. */}}
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 
-{{- $css := slice (resources.Get "css/main.css") (resources.Get "css/chroma-light.css") (resources.Get "css/chroma-dark.css") }}
+{{- $css := slice (resources.Get "css/main.css") (resources.Get "css/schemes.css") (resources.Get "css/chroma-light.css") (resources.Get "css/chroma-dark.css") }}
 {{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end }}
 {{- $style := $css | resources.Concat "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
