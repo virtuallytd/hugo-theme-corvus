@@ -4,9 +4,15 @@
     {{- $href := .Params.externalUrl | default .RelPermalink }}
     {{- $external := isset .Params "externalurl" }}
     <li class="card">
-      {{- with partial "page-image.html" (dict "page" . "kind" "thumb") }}
+      {{- /* Card image: the thumbnail, unless it's too small for a sharp card on high-resolution
+             screens (under 192px) and the cover is bigger. Cropped square from the centre,
+             which suits icons better than Hugo's "smart" crop. */}}
+      {{- $thumb := partial "page-image.html" (dict "page" . "kind" "thumb") }}
+      {{- $cover := partial "page-image.html" (dict "page" . "kind" "cover") }}
+      {{- if and $thumb $cover (ne $thumb $cover) (lt (math.Min $thumb.Width $thumb.Height) 192) (gt (math.Min $cover.Width $cover.Height) (math.Min $thumb.Width $thumb.Height)) }}{{ $thumb = $cover }}{{ end }}
+      {{- with $thumb }}
         <a href="{{ $href }}" tabindex="-1" aria-hidden="true"{{ if $external }} rel="external"{{ end }}>
-          {{ partial "img.html" (dict "img" . "fill" "96x96" "alt" "" "class" "card-img") }}
+          {{ partial "img.html" (dict "img" . "fill" "96x96" "anchor" "Center" "alt" "" "class" "card-img") }}
         </a>
       {{- end }}
       <div>

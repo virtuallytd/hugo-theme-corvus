@@ -10,6 +10,7 @@
            always offered too (up to 2400px), so high-resolution screens get the full image
            and nothing is ever upscaled.
     fill   e.g. "320x240" to crop to that box instead of resizing
+    anchor crop anchor for fill (default "smart"; "Center" suits centred icons)
     lazy   bool, default true
   Quality, format and resampling come from _partials/img-spec.html.
 */ -}}
@@ -24,11 +25,12 @@
 {{- else if .fill -}}
   {{- $parts := split .fill "x" -}}
   {{- $w := int (index $parts 0) }}{{ $h := int (index $parts 1) -}}
-  {{- $one := $img.Fill (printf "%dx%d smart %s" $w $h $spec) -}}
+  {{- $anchor := .anchor | default "smart" -}}
+  {{- $one := $img.Fill (printf "%dx%d %s %s" $w $h $anchor $spec) -}}
   {{- $set := slice (printf "%s 1x" $one.RelPermalink) -}}
   {{- /* A 2x version only when the source is big enough, so it's never upscaled. */ -}}
   {{- if and (ge $img.Width (mul $w 2)) (ge $img.Height (mul $h 2)) -}}
-    {{- $two := $img.Fill (printf "%dx%d smart %s" (mul $w 2) (mul $h 2) $spec) -}}
+    {{- $two := $img.Fill (printf "%dx%d %s %s" (mul $w 2) (mul $h 2) $anchor $spec) -}}
     {{- $set = $set | append (printf "%s 2x" $two.RelPermalink) -}}
   {{- end -}}
   <img src="{{ $one.RelPermalink }}" srcset="{{ delimit $set ", " }}" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="{{ $alt }}"{{ $attrs | safeHTMLAttr }}{{ if $lazy }} loading="lazy"{{ end }} decoding="async">

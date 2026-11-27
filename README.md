@@ -116,6 +116,8 @@ In CI, check out the full history (`fetch-depth: 0` with `actions/checkout`), or
 
 Every image is offered at its original width (up to 2400px) as well as smaller sizes, and never upscaled, so for sharp results on high-resolution screens save covers and screenshots at least 1500px wide.
 
+Project cards show a square crop from the centre of the thumbnail (`thumb*`, e.g. `thumbnail.png`). Use a square thumbnail of at least 192×192; if it's smaller, the card uses the cover instead so it stays sharp.
+
 Bundle images are found by name: `*feature*` then `*cover*` for the article image, `*thumb*` (matches `thumbnail.png` too) for cards.
 
 ## New content
